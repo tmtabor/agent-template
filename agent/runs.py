@@ -18,6 +18,10 @@ and records each step. Use it in your own run helpers; `examples/` shows the sha
 
 from __future__ import annotations
 
+import math
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -25,6 +29,8 @@ from pydantic_ai import Agent
 from pydantic_ai.agent import AgentRunResult
 from pydantic_ai.messages import ModelMessage
 from pydantic_ai.usage import RunUsage, UsageLimits
+
+from agent.config import settings
 
 
 @dataclass
@@ -61,24 +67,53 @@ class Flow:
     `limits` bounds the whole flow, not each call: every run draws on the same `RunUsage`.
     Steps are recorded as they complete, so parallel steps (asyncio.gather) appear in
     completion order. A run that raises records nothing.
+
+    `timeout` bounds the whole flow too, in seconds from its creation: the step running when it
+    passes is cancelled and raises `RunTimedOut`, as does any step started later. It defaults to
+    `settings.run_timeout` (AGENT_RUN_TIMEOUT); pass `math.inf` for no limit. Agents that a tool
+    runs inherit the deadline. Your own code between steps is not interrupted; wrap a wait that
+    should not count, such as a person deciding, in `with flow.paused():`.
     """
 
-    def __init__(self, limits: UsageLimits) -> None:
+    def __init__(self, limits: UsageLimits, *, timeout: float | None = None) -> None:
+        if timeout is None:
+            timeout = settings.run_timeout
+        self._deadline = math.inf if timeout is None else time.monotonic() + timeout
         self.limits = limits
         self.usage = RunUsage()
         self.steps: list[Step] = []
 
+    def remaining_time(self) -> float | None:
+        """Seconds left before the flow times out (never negative), or None if it has no limit."""
+        if self._deadline == math.inf:
+            return None
+        return max(self._deadline - time.monotonic(), 0.0)
+
+    @contextmanager
+    def paused(self) -> Iterator[None]:
+        """Stop the clock while waiting on something that is not the agent's work."""
+        started = time.monotonic()
+        try:
+            yield
+        finally:
+            self._deadline += time.monotonic() - started
+
     async def run[DepsT, OutT](
         self, agent: Agent[DepsT, OutT], prompt: str | None, *, deps: DepsT, **kwargs: Any
     ) -> AgentRunResult[OutT]:
-        """Run `agent` on `prompt` within this flow's budget and record the step.
+        """Run `agent` on `prompt` within this flow's budget and time, and record the step.
 
         `prompt` may be None when resuming a run from message history (for example after a human
         approved a deferred tool call). Extra keyword arguments (`message_history=`,
         `deferred_tool_results=`, …) go to `Agent.run`.
         """
         result = await agent.run(
-            prompt, deps=deps, usage=self.usage, usage_limits=self.limits, **kwargs
+            prompt,
+            deps=deps,
+            usage=self.usage,
+            usage_limits=self.limits,
+            timeout=self.remaining_time(),
+            **kwargs,
         )
         self.steps.append(Step(agent=agent.name or "agent", result=result))
         return result

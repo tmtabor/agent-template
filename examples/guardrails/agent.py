@@ -29,7 +29,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 from pydantic_ai import Agent, ModelRetry, RunContext
-from pydantic_ai.exceptions import ContentFilterError, UsageLimitExceeded
+from pydantic_ai.exceptions import ContentFilterError, RunTimedOut, UsageLimitExceeded
 from pydantic_ai.usage import UsageLimits
 
 from agent.capabilities import default_capabilities
@@ -193,7 +193,7 @@ async def run_guarded(user_input: str, deps: GuardDeps | None = None) -> RunResu
         answer = (await flow.run(cooking_agent, user_input, deps=deps)).output
     except ContentFilterError:
         return flow.finish(blocked("The provider declined to answer that.", "provider"))
-    except UsageLimitExceeded:
+    except (UsageLimitExceeded, RunTimedOut):
         return flow.finish(
             blocked("That took more effort than allowed; try a simpler question.", "budget")
         )

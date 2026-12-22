@@ -294,6 +294,7 @@ standard names because the provider SDKs read those exact variables directly.
 | `AGENT_JUDGE_MODEL` | `anthropic:claude-opus-5-5` | Used only by the LLM-as-judge evals. Kept separate from `AGENT_MODEL` to avoid self-assessment bias — keep it at least as capable as the agent model, not cheaper. |
 | `LOGFIRE_TOKEN` | unset | If set, traces go to Logfire cloud. If unset, traces print to the console — no separate dev-mode flag needed. |
 | `AGENT_COST_LIMIT` | unset | Optional per-run spend cap in USD (e.g. `0.50`). Off by default. Only set it for models with known pricing — for others (e.g. `ollama:`) the cost is unknown, so the cap can't be enforced and Pydantic AI warns. |
+| `AGENT_RUN_TIMEOUT` | `600` | Longest a whole run may take, in seconds, across all its steps, tool calls and retries. Past it the run raises `RunTimedOut`. Set it empty for no limit. The `temporal` example has its own limit instead. |
 | `AGENT_SERVICE_NAME` | `agent` | Service name on Logfire traces. Rename it for your project. |
 | `AGENT_ENVIRONMENT` | unset | Environment tag (`development`, `production`, …) on traces. Unset falls back to `LOGFIRE_ENVIRONMENT`. |
 | `AGENT_LOG_CONTENT` | `true` | Whether traces include prompts, model outputs and tool arguments. Set `false` in production if they may be sensitive. Evals force it on, since `ArgumentCorrectness` reads tool arguments from spans. |
@@ -388,6 +389,20 @@ Exceeding any of them raises `UsageLimitExceeded` instead of silently burning
 tokens. Tune the values in your agent module to fit your task; the supervisor
 shares its budget with its workers so the limit bounds the whole delegation
 tree.
+
+### Time limit
+
+A run may take ten minutes by default (`AGENT_RUN_TIMEOUT`, in seconds). The limit covers the whole run: every step of
+a pipeline, workers called from tools, and the waits between retries. When it passes, the request in progress is
+cancelled and `run_*` raises `RunTimedOut` (from `pydantic_ai.exceptions`, also a `TimeoutError`).
+
+Ten minutes is a backstop against a run that hangs. If a person is waiting for the answer, set it lower, or give one
+agent its own limit where its `run_*` helper creates the flow: `Flow(USAGE_LIMITS, timeout=30)`. Wrap a wait that
+should not count, such as a person approving an action, in `with flow.paused():`, as the `human_in_the_loop` example
+does.
+
+A tool written with plain `def` runs in a thread, which Python can't interrupt: the run still ends, but the tool finishes in
+the background. Give its own network calls a timeout too.
 
 ### Failures and retries
 

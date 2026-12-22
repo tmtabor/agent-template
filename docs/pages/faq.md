@@ -72,7 +72,7 @@ The root `conftest.py` forces the offline test model unless `eval` appears in th
 
 ### What stops a runaway agent from spending my money?
 
-Each agent has `USAGE_LIMITS` (a cap on model requests and tokens), and `AGENT_COST_LIMIT` adds a spend cap in USD for models with known prices. Exceeding a limit raises `UsageLimitExceeded` instead of running on. See [Usage limits](../../README.md#usage-limits).
+Each agent has `USAGE_LIMITS` (a cap on model requests and tokens), and `AGENT_COST_LIMIT` adds a spend cap in USD for models with known prices. Exceeding a limit raises `UsageLimitExceeded` instead of running on. A run that takes longer than `AGENT_RUN_TIMEOUT` (ten minutes by default) raises `RunTimedOut`. See [Usage limits](../../README.md#usage-limits).
 
 ## Observability
 

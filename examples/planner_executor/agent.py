@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, ModelRetry, RunContext, ToolFailed
-from pydantic_ai.exceptions import UsageLimitExceeded
+from pydantic_ai.exceptions import RunTimedOut, UsageLimitExceeded
 from pydantic_ai.usage import UsageLimits
 
 from agent.capabilities import default_capabilities
@@ -267,6 +267,7 @@ async def run_planner_executor(
     Raises:
         AllStepsFailedError: When no step of the plan completed.
         UsageLimitExceeded: When the run's shared budget runs out (never treated as a failed step).
+        RunTimedOut: When the whole run takes too long (likewise).
     """
     if deps is None:
         deps = PlanDeps()
@@ -304,9 +305,11 @@ async def run_planner_executor(
         for step, outcome in zip(ready, outcomes, strict=True):
             del pending[step.id]
             if isinstance(outcome, BaseException):
-                # Running out of budget ends the run; it is not one step's failure. Cancellation
-                # and Ctrl-C pass through too.
-                if isinstance(outcome, UsageLimitExceeded) or not isinstance(outcome, Exception):
+                # Running out of budget or time ends the run; it is not one step's failure.
+                # Cancellation and Ctrl-C pass through too.
+                if isinstance(outcome, UsageLimitExceeded | RunTimedOut) or not isinstance(
+                    outcome, Exception
+                ):
                     raise outcome
                 logger.warning("Step failed", extra={"step": step.id, "error": str(outcome)})
                 failed.append(step.id)

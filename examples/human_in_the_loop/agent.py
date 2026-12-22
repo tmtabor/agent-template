@@ -235,7 +235,8 @@ async def run_refunds(user_input: str, deps: RefundDeps | None = None) -> RunRes
 
         decisions = DeferredToolResults()
         for call in result.output.approvals:
-            verdict = await deps.approver(call)
+            with flow.paused():  # a person may take their time; the run's time limit waits
+                verdict = await deps.approver(call)
             approved = verdict is True
             deps.decisions.append((str(call.args_as_dict().get("order_id")), approved))
             decisions.approvals[call.tool_call_id] = True if approved else ToolDenied(str(verdict))

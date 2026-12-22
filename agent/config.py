@@ -65,6 +65,11 @@ class Settings(BaseSettings):
     # stub's USAGE_LIMITS apply either way.
     cost_limit: Decimal | None = None
 
+    # Longest a whole run may take, in seconds (AGENT_RUN_TIMEOUT), every step, tool call and retry
+    # included. Past it the run is cancelled and raises RunTimedOut. Set it empty for no limit.
+    # Flow (agent/runs.py) applies it; `Flow(USAGE_LIMITS, timeout=...)` overrides it for one agent.
+    run_timeout: float | None = Field(default=600, gt=0, allow_inf_nan=False)
+
     # Logfire identity. service_name labels this app's traces — rename it per
     # project. environment (dev/staging/prod) is left unset by default so
     # Logfire falls back to LOGFIRE_ENVIRONMENT instead of this template
@@ -80,11 +85,11 @@ class Settings(BaseSettings):
     # Logging
     log_level: str = "INFO"
 
-    @field_validator("fallback_model")
+    @field_validator("fallback_model", "run_timeout", mode="before")
     @classmethod
-    def empty_means_unset(cls, value: str | None) -> str | None:
-        """`AGENT_FALLBACK_MODEL=` turns the fallback off, even when .env sets one."""
-        return value or None
+    def empty_means_off(cls, value: object) -> object:
+        """`AGENT_FALLBACK_MODEL=` or `AGENT_RUN_TIMEOUT=` turns the feature off."""
+        return None if value == "" else value
 
     @model_validator(mode="after")
     def check_provider_key(self) -> "Settings":

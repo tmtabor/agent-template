@@ -1,7 +1,10 @@
 """The window, the history it keeps, and streaming — offline, with scripted models."""
 
+import asyncio
+
 import pytest
 from pydantic_ai import RunContext
+from pydantic_ai.exceptions import RunTimedOut
 from pydantic_ai.messages import (
     ModelMessage,
     ModelRequest,
@@ -15,6 +18,7 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
+from examples.conversation import agent as agent_module
 from examples.conversation.agent import (
     ChatDeps,
     Conversation,
@@ -185,3 +189,22 @@ async def test_a_streamed_turn_becomes_part_of_the_history_for_the_next_turn():
         _ = [delta async for delta in conversation.stream("I am Priya")]
         await conversation.say("who am I?")
     assert prompts(seen[-1]) == ["I am Priya", "who am I?"]
+
+
+async def test_a_stream_that_stalls_is_stopped_and_leaves_the_history_alone(monkeypatch):
+    async def stalls(messages, info: AgentInfo):
+        yield "Hel"
+        await asyncio.sleep(30)
+
+    limited = agent_module.settings.model_copy(update={"run_timeout": 0.2})
+    monkeypatch.setattr(agent_module, "settings", limited)
+    conversation = Conversation()
+    received = []
+    with (
+        chat_agent.override(model=FunctionModel(stream_function=stalls)),
+        pytest.raises(RunTimedOut),
+    ):
+        async for delta in conversation.stream("hi"):
+            received.append(delta)
+    assert received == ["Hel"]
+    assert conversation.history == []

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 from pydantic_ai import Agent
+from pydantic_ai.exceptions import RunTimedOut
 from pydantic_ai.usage import UsageLimits
 
 from agent.capabilities import default_capabilities
@@ -98,6 +99,7 @@ async def run_fan_out(user_input: str, deps: FanOutDeps | None = None) -> RunRes
 
     Raises:
         AllWorkersFailedError: When no worker produced a finding.
+        RunTimedOut: When the whole run takes too long (never treated as a failed worker).
     """
     if deps is None:
         deps = FanOutDeps()
@@ -117,8 +119,9 @@ async def run_fan_out(user_input: str, deps: FanOutDeps | None = None) -> RunRes
     failed: list[str] = []
     for perspective, outcome in zip(PERSPECTIVES, outcomes, strict=True):
         if isinstance(outcome, BaseException):
-            # Let cancellation and Ctrl-C through; only treat ordinary failures as "a worker failed".
-            if not isinstance(outcome, Exception):
+            # Let cancellation and Ctrl-C through, and the run's own time limit; only treat ordinary
+            # failures as "a worker failed".
+            if isinstance(outcome, RunTimedOut) or not isinstance(outcome, Exception):
                 raise outcome
             logger.warning(
                 "Worker failed", extra={"perspective": perspective, "error": str(outcome)}

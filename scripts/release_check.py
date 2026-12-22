@@ -108,6 +108,7 @@ GENERIC_TESTS = (
     "tests/test_examples.py",
     "tests/test_content_filter.py",
     "tests/test_cost_limit.py",
+    "tests/test_run_timeout.py",
     "tests/test_add_agent.py",  # copies the example into a scratch project and tests the copy
 )
 
@@ -116,7 +117,7 @@ def offline_command(example: Example) -> list[str]:
     """One example's offline tests, in its isolated environment, appended to the coverage data.
 
     Includes the generic tests that run every example (smoke flow, labels, content filter, cost
-    limits), narrowed to this one by `-k`. In the default environment those tests skip an example
+    and time limits), narrowed to this one by `-k`. In the default environment those tests skip an example
     whose dependencies are missing, so without this they would never run for it at all. Like the
     first stage it leaves out the transcript check, which runs once the example has been recorded.
     """

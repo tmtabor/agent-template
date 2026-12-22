@@ -9,7 +9,7 @@ import re
 
 import pytest
 from pydantic_ai import ToolFailed
-from pydantic_ai.exceptions import UsageLimitExceeded
+from pydantic_ai.exceptions import RunTimedOut, UsageLimitExceeded
 from pydantic_ai.messages import (
     ModelResponse,
     ToolCallPart,
@@ -18,6 +18,7 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
+from agent import runs
 from examples.planner_executor.agent import (
     CITIES,
     MAX_STEPS,
@@ -380,5 +381,19 @@ async def test_cancellation_is_not_mistaken_for_a_failed_step():
         executor_agent.override(model=FunctionModel(cancelled)),
         synthesizer_agent.override(model=synthesizer([])),
         pytest.raises(asyncio.CancelledError),
+    ):
+        await run_planner_executor(QUESTION)
+
+
+async def test_running_out_of_time_ends_the_run_instead_of_being_a_failed_step(monkeypatch):
+    """Otherwise a wave that times out would be reported as AllStepsFailedError."""
+    settings = runs.settings.model_copy(update={"run_timeout": 0.2})
+    monkeypatch.setattr(runs, "settings", settings)
+
+    with (
+        planner_agent.override(model=planner([plan_of(("s1", []))])),
+        executor_agent.override(model=Executors(pause=30).model),
+        synthesizer_agent.override(model=synthesizer([])),
+        pytest.raises(RunTimedOut),
     ):
         await run_planner_executor(QUESTION)

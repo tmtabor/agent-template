@@ -18,6 +18,7 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
+from agent import runs
 from examples.human_in_the_loop import agent as module
 from examples.human_in_the_loop.agent import (
     AUTO_APPROVE_LIMIT_USD,
@@ -283,3 +284,23 @@ async def test_the_last_permitted_round_can_still_finish():
     with refund_agent.override(model=scripted(*asks, done(False, "Declined."))):
         result = await run_refunds("Refund A100", RefundDeps())
     assert result.output.refunded is False and len(result.steps) == module.MAX_APPROVAL_ROUNDS + 1
+
+
+async def test_the_time_a_person_takes_to_decide_does_not_count_against_the_run(monkeypatch):
+    class Clock:
+        now = 0.0
+
+        def monotonic(self) -> float:
+            return self.now
+
+    clock = Clock()
+    monkeypatch.setattr(runs, "time", clock)
+
+    async def approve_tomorrow(call):
+        clock.now += 24 * 60 * 60
+        return True
+
+    deps = RefundDeps(approver=approve_tomorrow)
+    with refund_agent.override(model=scripted(refund_call(), done(True))):
+        result = await run_refunds("Refund A100", deps)
+    assert deps.refunds and result.output.refunded is True

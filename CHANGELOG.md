@@ -12,8 +12,15 @@ have cloned the template: what changed, and whether you need to do anything.
   `fallback_model` setting in `agent/config.py`, and replace `capabilities=[RaiseContentFilterError()]` with
   `capabilities=default_capabilities()`. Also copy the `AGENT_FALLBACK_MODEL` lines in `conftest.py`, so your tests
   never fall back to a real model.
+- **Runs now stop after ten minutes.** If yours legitimately take longer, for instance on a slow local model, raise
+  `AGENT_RUN_TIMEOUT` or set it empty. For agents in your own project this comes with the new `agent/runs.py` and the
+  `run_timeout` setting in `agent/config.py`. If you copied `fan_out`, `planner_executor`, `human_in_the_loop`,
+  `guardrails` or `conversation`, also take over the small changes listed under Changed.
 
 ### Added
+- **A time limit on whole runs**, `AGENT_RUN_TIMEOUT` (600 seconds by default). `Flow` applies it across all of a run's
+  steps, tool calls and retries, and raises `RunTimedOut`. `Flow(USAGE_LIMITS, timeout=30)` sets it for one agent, and
+  `with flow.paused():` stops the clock while a person decides.
 - **`default_capabilities()`** (`agent/capabilities.py`), the shared starting point of every agent. Besides raising on
   refusals, agents now retry a rate limit, outage or dropped connection (three attempts), and cache the repeated part
   of the prompt. On Anthropic models caching costs slightly more for a long prompt that is never repeated; see
@@ -25,6 +32,9 @@ have cloned the template: what changed, and whether you need to do anything.
 ### Changed
 - Every example except `temporal` uses `default_capabilities()`. `temporal` adds prompt caching but not the retries
   or the fallback model, because Temporal already retries failed model requests.
+- `fan_out` and `planner_executor` end the run on a timeout instead of counting it as a failed worker or step,
+  `guardrails` reports it as blocked by `budget`, `human_in_the_loop` does not count the approver's time, and
+  `conversation` applies the limit to streamed replies too.
 
 ## [0.4.0] - 2026-12-22
 

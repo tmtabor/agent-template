@@ -131,7 +131,11 @@ class Conversation:
         reply is complete, exactly as after `say()`.
         """
         async with chat_agent.run_stream(
-            text, deps=self.deps, message_history=self.history, usage_limits=USAGE_LIMITS
+            text,
+            deps=self.deps,
+            message_history=self.history,
+            usage_limits=USAGE_LIMITS,
+            timeout=settings.run_timeout,  # Flow does this for say()
         ) as response:
             # debounce_by=None delivers every chunk the provider sends, as it arrives. The default
             # (0.1 s) merges chunks that arrive close together, which suits a UI that repaints;
