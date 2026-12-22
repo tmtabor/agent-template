@@ -34,7 +34,7 @@ from uuid import uuid4
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from pydantic_ai.agent import AgentRunResult
-from pydantic_ai.capabilities import RaiseContentFilterError
+from pydantic_ai.capabilities import Caching, RaiseContentFilterError
 from pydantic_ai.durable_exec.temporal import (
     LogfirePlugin,
     PydanticAIPlugin,
@@ -165,7 +165,10 @@ order_desk_agent: Agent[DeskDeps, Answer] = Agent(
     output_type=Answer,
     deps_type=DeskDeps,
     capabilities=[
+        # Not default_capabilities(): Temporal already retries a failed model request (RETRY_POLICY),
+        # so retrying inside the activity as well would multiply the attempts.
         RaiseContentFilterError(),
+        Caching(),
         TemporalDurability(activity_config=ACTIVITY_CONFIG),
     ],
     instructions=load_prompt("temporal"),

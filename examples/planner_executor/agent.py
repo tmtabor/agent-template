@@ -31,10 +31,10 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, ModelRetry, RunContext, ToolFailed
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.prompts.templates import load_prompt
@@ -157,7 +157,7 @@ planner_agent: Agent[PlanDeps, Plan] = Agent(
     name=f"{LABEL}.planner",
     output_type=Plan,
     deps_type=PlanDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("planner_executor_planner"),
     retries={"output": 3},  # how many times a rejected plan may be sent back to be rewritten
 )
@@ -181,7 +181,7 @@ executor_agent: Agent[PlanDeps, StepResult] = Agent(
     name=f"{LABEL}.executor",
     output_type=StepResult,
     deps_type=PlanDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("planner_executor_executor"),
 )
 
@@ -217,7 +217,7 @@ synthesizer_agent: Agent[PlanDeps, Answer] = Agent(
     name=f"{LABEL}.synthesizer",
     output_type=Answer,
     deps_type=PlanDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("planner_executor_synthesizer"),
 )
 

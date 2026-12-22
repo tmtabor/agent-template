@@ -20,7 +20,8 @@ A single agent takes a request and answers it, using a prompt and a typed output
 **What it shows**
 - A structured output type (`AgentOutput`) and an injectable deps dataclass (`AgentDeps`)
 - Instructions loaded from a prompt file (`prompts/single.txt`)
-- `USAGE_LIMITS` as a guardrail on every run, and `RaiseContentFilterError`
+- `USAGE_LIMITS` as a guardrail on every run, and `default_capabilities()`: retries,
+  prompt caching, an optional fallback model, and refusals that raise
 - Commented recipes for tools, dynamic instructions and multi-turn history
 - `test_example.py`: how to unit-test an agent with `TestModel`
 

@@ -18,7 +18,7 @@ Blank is a starting point, not a pattern. It is one agent module with a typed ou
 
 - A structured output type (`BlankOutput`) and an injectable dependencies dataclass (`BlankDeps`)
 - Instructions loaded from a prompt file (`prompts/blank.txt`)
-- `USAGE_LIMITS` on every run, and the `RaiseContentFilterError` capability
+- `USAGE_LIMITS` on every run, and `default_capabilities()` (retries, prompt caching, refusals that raise)
 - A commented recipe for dynamic instructions, for when the prompt depends on runtime state
 
 **See it run:** [`sample_run.md`](sample_run.md) is a recorded run against a real model: what each agent was asked, which tools it called, and what it returned.

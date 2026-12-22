@@ -18,9 +18,9 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 from pydantic_ai import Agent, ModelRetry, RunContext
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.prompts.templates import load_prompt
@@ -60,7 +60,7 @@ extraction_agent: Agent[ExtractionDeps, Contact] = Agent(
     deps_type=ExtractionDeps,
     # How many times the model may be sent back to fix a rejected answer.
     retries={"output": 2},
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("extraction"),
 )
 

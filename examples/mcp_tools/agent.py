@@ -24,10 +24,10 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel
 from pydantic_ai import Agent, RunContext
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.runs import Flow, RunResult
@@ -74,7 +74,7 @@ mcp_agent: Agent[McpDeps, Answer] = Agent(
     name=LABEL,
     output_type=Answer,
     deps_type=McpDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=(
         "You answer questions about dates and the calendar. Use the tools for every calculation "
         "and never work out dates yourself. Dates are written YYYY-MM-DD."

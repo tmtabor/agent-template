@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from dotenv import load_dotenv
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_ai.exceptions import UserError
 from pydantic_ai.models import infer_model
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -43,6 +43,11 @@ class Settings(BaseSettings):
     # Model selection — model-agnostic, defaults to Claude Sonnet 5
     model: str = "anthropic:claude-sonnet-5-5"
 
+    # Optional second model (AGENT_FALLBACK_MODEL), used when the first one's provider keeps failing.
+    # Pick one from another provider, so that an outage of one does not take out both. Unset by
+    # default. See agent/capabilities.py.
+    fallback_model: str | None = None
+
     # Judge model for LLM-as-judge evals. Use a different model from the agent
     # to avoid self-assessment bias, but at least as capable — a weak judge
     # grading a strong agent introduces its own bias. Defaults to Opus 5,
@@ -75,9 +80,15 @@ class Settings(BaseSettings):
     # Logging
     log_level: str = "INFO"
 
+    @field_validator("fallback_model")
+    @classmethod
+    def empty_means_unset(cls, value: str | None) -> str | None:
+        """`AGENT_FALLBACK_MODEL=` turns the fallback off, even when .env sets one."""
+        return value or None
+
     @model_validator(mode="after")
     def check_provider_key(self) -> "Settings":
-        """Fail fast if the selected model's provider is misconfigured.
+        """Fail fast if the provider of the model, or of the fallback model, is misconfigured.
 
         Delegates to pydantic_ai's own provider construction instead of a
         hardcoded per-provider list — any provider pydantic_ai supports,
@@ -86,13 +97,20 @@ class Settings(BaseSettings):
         UserError naming the exact missing env var (ANTHROPIC_API_KEY,
         GOOGLE_API_KEY, OLLAMA_BASE_URL, …); we just fail fast with it.
 
-        Only the agent model is validated here — the judge model is used
-        only by evals, which require a real key at runtime anyway.
+        The fallback is checked too, so that a missing key shows up now and not
+        in the middle of an outage. The judge model is not: it is used only by
+        evals, which require a real key at runtime anyway.
         """
-        try:
-            infer_model(self.model)
-        except UserError as exc:
-            raise ValueError(f"AGENT_MODEL={self.model!r} is misconfigured: {exc}") from exc
+        for variable, model in (
+            ("AGENT_MODEL", self.model),
+            ("AGENT_FALLBACK_MODEL", self.fallback_model),
+        ):
+            if model is None:
+                continue
+            try:
+                infer_model(model)
+            except UserError as exc:
+                raise ValueError(f"{variable}={model!r} is misconfigured: {exc}") from exc
         return self
 
 

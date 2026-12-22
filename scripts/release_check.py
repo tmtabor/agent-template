@@ -178,6 +178,8 @@ def live_env(example: Example, base: dict[str, str]) -> dict[str, str]:
     enforced and would only produce a warning), and when the caller set their own cap.
     """
     env = dict(base)
+    # The check is of AGENT_MODEL: no other model may answer for it.
+    env["AGENT_FALLBACK_MODEL"] = ""
     env.setdefault("PYDANTIC_AI_NO_BANNER", "1")  # keep the startup banner out of captured output
     local = env.get("AGENT_MODEL", "").startswith("ollama:")
     if not local:

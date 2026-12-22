@@ -29,10 +29,10 @@ from typing import Literal
 
 from pydantic import BaseModel
 from pydantic_ai import Agent, ModelRetry, RunContext
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.exceptions import ContentFilterError, UsageLimitExceeded
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.prompts.templates import load_prompt
@@ -114,7 +114,7 @@ topic_guard_agent: Agent[GuardDeps, Verdict] = Agent(
     name=f"{LABEL}.guard",  # helpers are labeled <agent>.<role>
     output_type=Verdict,
     deps_type=GuardDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("guardrails_guard"),
 )
 
@@ -130,7 +130,7 @@ cooking_agent: Agent[GuardDeps, Answer] = Agent(
     output_type=Answer,
     deps_type=GuardDeps,
     retries={"output": 2},  # how many times an answer may be sent back to be rewritten
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     # Deliberately silent about personal data: the validator below is the guarantee, not the prompt.
     instructions=load_prompt("guardrails_cooking"),
 )

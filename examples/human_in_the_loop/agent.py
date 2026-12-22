@@ -36,10 +36,10 @@ from pydantic_ai import (
     ToolDenied,
     ToolFailed,
 )
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.messages import ToolCallPart
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.prompts.templates import load_prompt
@@ -130,7 +130,7 @@ refund_agent: Agent[RefundDeps, RefundOutput | DeferredToolRequests] = Agent(
     name=LABEL,
     output_type=[RefundOutput, DeferredToolRequests],
     deps_type=RefundDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("human_in_the_loop"),  # prompts/…; copied to agent/prompts/<name>.txt
 )
 

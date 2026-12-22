@@ -21,9 +21,9 @@ from pydantic_ai import (  # noqa: F401 — RunContext used in commented tool ex
     Agent,
     RunContext,
 )
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.prompts.templates import load_prompt
@@ -71,7 +71,7 @@ agent: Agent[AgentDeps, AgentOutput] = Agent(
     deps_type=AgentDeps,
     # Fail fast when the provider filters a response, instead of retrying a
     # refused request or returning partial text.
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("single"),  # prompts/single.txt; copied to agent/prompts/<name>.txt
     # Or inline: instructions="You are a helpful assistant."
 )

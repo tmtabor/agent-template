@@ -42,10 +42,10 @@ from urllib.parse import urlparse
 import chromadb
 from pydantic import BaseModel
 from pydantic_ai import Agent, Embedder, ModelRetry, RunContext
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.embeddings import TestEmbeddingModel
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.prompts.templates import load_prompt
@@ -330,7 +330,7 @@ rag_agent: Agent[RagDeps, Answer] = Agent(
     name=LABEL,
     output_type=Answer,
     deps_type=RagDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("rag"),  # prompts/rag.txt; copied to agent/prompts/<name>.txt
 )
 

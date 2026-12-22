@@ -7,6 +7,25 @@ have cloned the template: what changed, and whether you need to do anything.
 
 ## [Unreleased]
 
+### Upgrade notes
+- **Agents you already have keep working unchanged.** To give one the new defaults, copy `agent/capabilities.py` and the
+  `fallback_model` setting in `agent/config.py`, and replace `capabilities=[RaiseContentFilterError()]` with
+  `capabilities=default_capabilities()`. Also copy the `AGENT_FALLBACK_MODEL` lines in `conftest.py`, so your tests
+  never fall back to a real model.
+
+### Added
+- **`default_capabilities()`** (`agent/capabilities.py`), the shared starting point of every agent. Besides raising on
+  refusals, agents now retry a rate limit, outage or dropped connection (three attempts), and cache the repeated part
+  of the prompt. On Anthropic models caching costs slightly more for a long prompt that is never repeated; see
+  "Failures and retries" in the README.
+- **`AGENT_FALLBACK_MODEL`**, an optional second model for when the first one keeps failing. Its provider key is
+  checked at import, like `AGENT_MODEL`'s. Refusals are never sent to it, and tests, evals and the release check
+  ignore it.
+
+### Changed
+- Every example except `temporal` uses `default_capabilities()`. `temporal` adds prompt caching but not the retries
+  or the fallback model, because Temporal already retries failed model requests.
+
 ## [0.4.0] - 2026-12-22
 
 Version 0.4.0 moves the template to Pydantic AI 2.83 and closes a gap in the eval gate that let a crashed run pass.

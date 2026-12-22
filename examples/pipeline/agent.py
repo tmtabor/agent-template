@@ -17,9 +17,9 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 from pydantic_ai import Agent
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.runs import Flow, RunResult
@@ -46,7 +46,7 @@ def _step(role: str, output_type: type[BaseModel], instructions: str) -> Agent:
         name=f"{LABEL}.{role}",
         output_type=output_type,
         deps_type=PipelineDeps,
-        capabilities=[RaiseContentFilterError()],
+        capabilities=default_capabilities(),
         instructions=instructions,
     )
 

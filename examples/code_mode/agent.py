@@ -30,10 +30,10 @@ from typing import Literal
 
 from pydantic import BaseModel
 from pydantic_ai import Agent, ModelRetry, RunContext, ToolFailed
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.usage import UsageLimits
 from pydantic_ai_harness import CodeMode
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.prompts.templates import load_prompt
@@ -140,7 +140,7 @@ code_mode_agent: Agent[ExpenseDeps, Answer] = Agent(
     output_type=Answer,
     deps_type=ExpenseDeps,
     capabilities=[
-        RaiseContentFilterError(),
+        *default_capabilities(),
         # Every tool below becomes a function the model's code can call; `run_code` is the only tool the
         # model sees. Pass `tools=[...]` to leave some as ordinary tool calls instead.
         CodeMode(max_tool_calls=MAX_TOOL_CALLS, resource_limits=SANDBOX_LIMITS),

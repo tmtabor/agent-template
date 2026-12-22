@@ -261,6 +261,7 @@ uv run ruff format .
 ```
 agent/
 ├── config.py          # Settings — validates the AGENT_MODEL provider at import time (raises if misconfigured)
+├── capabilities.py     # default_capabilities() — retries, caching, fallback, refusals; shared by every agent
 ├── logging.py          # Logfire setup — configure_logging(), get_logger()
 ├── agents/             # YOUR agents, one module each — empty until you run add_agent.py
 ├── tools/example.py    # Canonical tool pattern — copy and adapt
@@ -289,6 +290,7 @@ standard names because the provider SDKs read those exact variables directly.
 |---|---|---|
 | Provider key (e.g. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`, `OLLAMA_BASE_URL`, …) | — | Whichever variable the provider behind `AGENT_MODEL` reads. Not declared on `Settings` — `Settings` validates it by asking pydantic-ai to build that provider at import time, so any provider pydantic-ai supports (including ones added in later pydantic-ai releases) is checked automatically, and it raises immediately if misconfigured — not a lazy/runtime check. |
 | `AGENT_MODEL` | `anthropic:claude-sonnet-5-5` | The agent under test. Any pydantic-ai model string works, e.g. `google:gemini-2.0-flash` or `ollama:*` for local models (no API key needed, but `OLLAMA_BASE_URL` must be set). |
+| `AGENT_FALLBACK_MODEL` | unset | Optional second model, used when the first one still fails after its retries (see "Failures and retries" under [Usage limits](README.md#usage-limits)). Best from another provider, whose key must be set too; a misconfigured one raises at import, like `AGENT_MODEL`. Tests and evals ignore it. |
 | `AGENT_JUDGE_MODEL` | `anthropic:claude-opus-5-5` | Used only by the LLM-as-judge evals. Kept separate from `AGENT_MODEL` to avoid self-assessment bias — keep it at least as capable as the agent model, not cheaper. |
 | `LOGFIRE_TOKEN` | unset | If set, traces go to Logfire cloud. If unset, traces print to the console — no separate dev-mode flag needed. |
 | `AGENT_COST_LIMIT` | unset | Optional per-run spend cap in USD (e.g. `0.50`). Off by default. Only set it for models with known pricing — for others (e.g. `ollama:`) the cost is unknown, so the cap can't be enforced and Pydantic AI warns. |
@@ -387,10 +389,27 @@ tokens. Tune the values in your agent module to fit your task; the supervisor
 shares its budget with its workers so the limit bounds the whole delegation
 tree.
 
-Every agent also carries the `RaiseContentFilterError` capability, so a
-response the provider filters (safety block or refusal) raises
-`ContentFilterError` instead of being retried or returned half-finished. Like
-`UsageLimitExceeded`, it propagates out of `run_*` for the caller to handle:
+### Failures and retries
+
+Every agent is built with `default_capabilities()` from `agent/capabilities.py`, so what happens when a model
+provider fails is decided in one place:
+
+- **Retries.** A rate limit, an outage or a dropped connection is tried again on the same model, up to three
+  attempts, waiting as long as the provider asks (at most 30 seconds). A request the provider rejects as invalid
+  is not.
+- **A fallback model, if you set one.** With `AGENT_FALLBACK_MODEL`, a request that still fails goes to that model.
+  If both fail, you get a `FallbackExceptionGroup` holding both errors.
+- **Prompt caching.** The provider caches the repeated start of the prompt, which makes the later requests of a tool
+  loop or a conversation cheaper. Anthropic charges extra to write the cache, so drop `Caching()` for an agent whose
+  long prompt is never repeated. Providers that cache by themselves are unaffected.
+- **Refusals raise.** A response the provider filters (safety block or refusal) raises `ContentFilterError` instead
+  of being retried, sent to the fallback model or returned half-finished.
+
+Edit that function to change every agent, or extend its list to change one:
+`capabilities=[*default_capabilities(), YourCapability()]`. The `temporal` example lists its own, because Temporal
+already retries failed model requests; it does not use `AGENT_FALLBACK_MODEL`.
+
+Like `UsageLimitExceeded`, a `ContentFilterError` propagates out of `run_*` for the caller to handle:
 
 ```python
 from pydantic_ai.exceptions import ContentFilterError

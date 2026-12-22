@@ -18,9 +18,9 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 from pydantic_ai import Agent
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.prompts.templates import load_prompt
@@ -55,7 +55,7 @@ generator_agent: Agent[EvaluatorOptimizerDeps, Draft] = Agent(
     name=f"{LABEL}.generator",
     output_type=Draft,
     deps_type=EvaluatorOptimizerDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("evaluator_optimizer_generator"),
 )
 
@@ -70,7 +70,7 @@ critic_agent: Agent[EvaluatorOptimizerDeps, Critique] = Agent(
     name=f"{LABEL}.critic",
     output_type=Critique,
     deps_type=EvaluatorOptimizerDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("evaluator_optimizer_critic"),
 )
 

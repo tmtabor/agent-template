@@ -41,5 +41,9 @@ def command_line() -> list[str]:
     return [*shlex.split(os.environ.get("PYTEST_ADDOPTS", "")), *sys.argv[1:]]
 
 
+# No test falls back to a second model, live or not. Offline it could reach a real provider; live it
+# would quietly answer for the model under test. Empty means unset, and beats a value in .env.
+os.environ["AGENT_FALLBACK_MODEL"] = ""
+
 if not selects_live_tests(markexpr_from(command_line())):
     os.environ["AGENT_MODEL"] = "test"

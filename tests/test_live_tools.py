@@ -290,6 +290,11 @@ def test_the_startup_banner_is_silenced_in_the_subprocess():
     assert release_check.live_env(example("router"), {})["PYDANTIC_AI_NO_BANNER"] == "1"
 
 
+def test_no_fallback_model_may_answer_for_the_model_being_checked():
+    env = release_check.live_env(example("router"), {"AGENT_FALLBACK_MODEL": "openai:x"})
+    assert env["AGENT_FALLBACK_MODEL"] == ""
+
+
 def test_no_cap_is_set_for_a_local_model_or_over_a_cap_the_caller_chose():
     local = release_check.live_env(example("router"), {"AGENT_MODEL": "ollama:llama3"})
     assert "AGENT_COST_LIMIT" not in local

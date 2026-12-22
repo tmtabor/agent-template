@@ -43,3 +43,14 @@ def test_every_declared_variable_is_in_env_example_and_the_readme_configuration_
         assert name in readme, (
             f"{name} (declared by {example}) is not in the README's Configuration section"
         )
+
+
+def test_every_setting_is_in_env_example_and_the_readme_configuration_section():
+    from agent.config import Settings
+
+    env_example = (ROOT / ".env.example").read_text()
+    readme = configuration_section()
+    for field, info in Settings.model_fields.items():
+        name = str(info.validation_alias or f"AGENT_{field.upper()}")
+        assert name in env_example, f"{name} is not in .env.example"
+        assert name in readme, f"{name} is not in the README's Configuration section"

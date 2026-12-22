@@ -26,9 +26,9 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 from pydantic_ai import Agent, RunContext
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.runs import Flow, RunResult
@@ -70,7 +70,7 @@ analyst_agent: Agent[SharedDeps, Findings] = Agent(
     deps_type=SharedDeps,
     # Fail fast when the provider filters a response, instead of retrying a
     # refused request or returning partial text.
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=(
         "You are an analyst. Given a question or topic, list its key findings as three to five "
         "short, factual points. Do not write prose; the points are handed to a writer."
@@ -87,7 +87,7 @@ writer_agent: Agent[SharedDeps, Draft] = Agent(
     name=f"{LABEL}.writer",
     output_type=Draft,
     deps_type=SharedDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=(
         "You are a writer. Turn the material you are given into clear, concise prose that "
         "follows any instructions about length or audience. Use only the material provided."
@@ -110,7 +110,7 @@ supervisor_agent: Agent[SharedDeps, SupervisorOutput] = Agent(
     deps_type=SharedDeps,
     # Fail fast when the provider filters a response, instead of retrying a
     # refused request or returning partial text.
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions="""You coordinate two workers to answer the user's request.
 
     - delegate_to_analyst: researches a question and returns key findings.

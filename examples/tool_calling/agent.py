@@ -27,9 +27,9 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel
 from pydantic_ai import Agent, ModelRetry, RunContext, ToolFailed
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.runs import Flow, RunResult
@@ -112,7 +112,7 @@ tool_agent: Agent[ToolAgentDeps, ToolAgentOutput] = Agent(
     deps_type=ToolAgentDeps,
     # Fail fast when the provider filters a response, instead of retrying a
     # refused request or returning partial text.
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions="""You answer questions about Python releases.
 
     Use the python_release_notes tool for every fact about a release; do not answer from

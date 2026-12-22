@@ -24,10 +24,11 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 
 from pydantic_ai import Agent, RunContext
-from pydantic_ai.capabilities import ProcessHistory, RaiseContentFilterError
+from pydantic_ai.capabilities import ProcessHistory
 from pydantic_ai.messages import ModelMessage, ModelRequest, UserPromptPart
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.prompts.templates import load_prompt
@@ -85,7 +86,7 @@ chat_agent: Agent[ChatDeps, str] = Agent(
     settings.model,
     name=LABEL,
     deps_type=ChatDeps,  # no output_type: plain text, which is also what streams
-    capabilities=[RaiseContentFilterError(), ProcessHistory(keep_recent_turns)],
+    capabilities=[*default_capabilities(), ProcessHistory(keep_recent_turns)],
     instructions=load_prompt("conversation"),  # prompts/…; copied to agent/prompts/<name>.txt
 )
 

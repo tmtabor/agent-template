@@ -19,9 +19,9 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 from pydantic_ai import Agent
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.runs import Flow, RunResult
@@ -54,7 +54,7 @@ worker_agent: Agent[FanOutDeps, Finding] = Agent(
     name=f"{LABEL}.worker",
     output_type=Finding,
     deps_type=FanOutDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions="You analyze a topic from one given perspective, in two or three sentences.",
 )
 
@@ -74,7 +74,7 @@ aggregator_agent: Agent[FanOutDeps, Summary] = Agent(
     name=f"{LABEL}.aggregator",
     output_type=Summary,
     deps_type=FanOutDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=(
         "You are given findings on one topic from several perspectives. Combine them into one "
         "balanced summary. Do not mention perspectives that were not provided."

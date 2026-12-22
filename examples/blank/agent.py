@@ -16,9 +16,9 @@ from pydantic_ai import (  # noqa: F401 — RunContext used in commented tool ex
     Agent,
     RunContext,
 )
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.prompts.templates import load_prompt
@@ -65,7 +65,7 @@ blank_agent: Agent[BlankDeps, BlankOutput] = Agent(
     deps_type=BlankDeps,
     # Fail fast when the provider filters a response, instead of retrying a
     # refused request or returning partial text.
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions=load_prompt("blank"),  # loads agent/prompts/blank.txt
 )
 

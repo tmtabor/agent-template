@@ -18,9 +18,9 @@ from typing import Literal
 
 from pydantic import BaseModel
 from pydantic_ai import Agent
-from pydantic_ai.capabilities import RaiseContentFilterError
 from pydantic_ai.usage import UsageLimits
 
+from agent.capabilities import default_capabilities
 from agent.config import settings
 from agent.logging import agent_label, configure_logging, get_logger
 from agent.runs import Flow, RunResult
@@ -54,7 +54,7 @@ router_agent: Agent[RouterDeps, Classification] = Agent(
     name=f"{LABEL}.classifier",
     output_type=Classification,
     deps_type=RouterDeps,
-    capabilities=[RaiseContentFilterError()],
+    capabilities=default_capabilities(),
     instructions="""Classify the support message into exactly one category:
 
     - billing: invoices, payments, refunds, plans and pricing
@@ -75,7 +75,7 @@ def _specialist(category: Category, instructions: str) -> Agent[RouterDeps, Answ
         name=f"{LABEL}.{category}",
         output_type=Answer,
         deps_type=RouterDeps,
-        capabilities=[RaiseContentFilterError()],
+        capabilities=default_capabilities(),
         instructions=instructions,
     )
 
