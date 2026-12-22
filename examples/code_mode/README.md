@@ -50,8 +50,8 @@ uv run python scripts/add_agent.py code_mode --name expenses
 ```
 
 This is the first example that needs a package of its own: `add_agent.py` installs
-`pydantic-ai-harness[code-mode]` with `uv add`. It is pre-1.0 and its minor version tracks Pydantic
-AI's (0.54 goes with 2.54), so upgrade the two together.
+`pydantic-ai-harness[code-mode]` with `uv add`. Each release of it requires exactly one
+Pydantic AI version (0.83 needs 2.83), so upgrade the two together.
 
 To adapt it, replace the expense data and the four tools with your own. Keep the tool signatures typed
 and documented, because the model's code is written against them.

@@ -10,9 +10,9 @@ import pytest
 from pydantic_ai import ApprovalRequired, DeferredToolRequests, ModelRetry, RunContext, ToolFailed
 from pydantic_ai.messages import (
     ModelResponse,
-    RetryPromptPart,
     ToolCallPart,
     ToolReturnPart,
+    is_retry,
 )
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
@@ -250,7 +250,7 @@ async def test_an_impossible_refund_is_corrected_before_any_human_is_asked():
     with refund_agent.override(model=model):
         result = await run_refunds("Refund $500", deps)
 
-    retries = [p for m in result.all_messages() for p in m.parts if isinstance(p, RetryPromptPart)]
+    retries = [p for m in result.all_messages() for p in m.parts if is_retry(p)]
     assert len(retries) == 1 and "order total" in str(retries[0].content)
     assert deps.refunds == [] and deps.decisions == []
 

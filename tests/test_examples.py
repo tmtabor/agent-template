@@ -8,7 +8,7 @@ installed in this environment is skipped, not failed.
 from pathlib import Path
 
 import pytest
-from pydantic_ai.messages import ToolReturnPart
+from pydantic_ai.messages import ToolReturnPart, is_retry
 
 from agent.runs import RunResult
 from example_manifest import EXAMPLES_DIR, ManifestError, load
@@ -85,7 +85,7 @@ async def test_example_runs_its_whole_flow_with_test_model(example):
         part.tool_name
         for message in result.all_messages()
         for part in message.parts
-        if isinstance(part, ToolReturnPart)
+        if isinstance(part, ToolReturnPart) and not is_retry(part)
     }
     for config in example.smoke.values():
         assert set(config.call_tools) <= called

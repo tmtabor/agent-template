@@ -50,7 +50,7 @@ USAGE_LIMITS = UsageLimits(
 # --- The sandbox's limits ---
 MAX_TOOL_CALLS = 60  # tool calls one `run_code` snippet may make (a runaway loop stops here)
 SANDBOX_LIMITS = {
-    "max_duration_secs": 2.0,  # CPU time per snippet; time spent waiting on tools does not count
+    "max_duration_seconds": 2.0,  # CPU time per snippet; time spent waiting on tools does not count
     "max_memory": 100_000_000,  # bytes
 }
 

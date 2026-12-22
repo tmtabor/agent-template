@@ -98,7 +98,7 @@ rm -rf /tmp/py-check                          # the copy holds your .env
 ## Versions and pins
 
 - **Services are pinned to an exact image version**, never `latest`, so the release check runs against the same server every time. A client library and its server move together: `chromadb-client` 1.5 with `chromadb/chroma:1.5.9`, `temporalio` with `temporalio/temporal:1.8.0`.
-- **`pydantic-ai-harness` is pre-1.0 and its minor version tracks Pydantic AI's** (0.54 goes with 2.54), so bump them together.
+- **Each `pydantic-ai-harness` release requires exactly one Pydantic AI version** (0.83 needs 2.83). Bump them together, and pin the harness to one minor version (`>=0.83,<0.84` in `examples/code_mode/example.toml`). A wider pin lets a new harness bring its own Pydantic AI into the example's environment, past the lockfile.
 - After bumping any of these, run the release check for the affected examples.
 
 ## Pruning

@@ -15,8 +15,8 @@ pytest.importorskip("pydantic_ai_harness", reason="needs pydantic-ai-harness[cod
 
 from pydantic_ai import ModelRetry, RunContext, ToolFailed  # noqa: E402
 from pydantic_ai.messages import (  # noqa: E402
+    ERROR_OUTCOMES,
     ModelResponse,
-    RetryPromptPart,
     ToolCallPart,
     ToolReturnPart,
 )
@@ -153,20 +153,24 @@ def done(amount: float = 0.0, subject: str = "E2") -> dict:
 
 
 def run_code_results(result) -> list[str]:
+    """What the snippets that worked returned (a snippet that failed is in `error_messages`)."""
     return [
         str(part.content)
         for message in result.all_messages()
         for part in message.parts
-        if isinstance(part, ToolReturnPart) and part.tool_name == "run_code"
+        if isinstance(part, ToolReturnPart)
+        and part.tool_name == "run_code"
+        and part.outcome == "success"
     ]
 
 
-def retry_messages(result) -> list[str]:
+def error_messages(result) -> list[str]:
+    """What the model was told went wrong: the code was refused or broke, or a tool it called failed."""
     return [
         str(part.content)
         for message in result.all_messages()
         for part in message.parts
-        if isinstance(part, RetryPromptPart)
+        if isinstance(part, ToolReturnPart) and part.outcome in ERROR_OUTCOMES
     ]
 
 
@@ -194,9 +198,10 @@ async def test_the_model_sees_one_tool_and_it_is_run_code():
         await run_expenses("anything")
     tools = seen[0][1].function_tools
     assert [t.name for t in tools] == ["run_code"]  # the five real tools are not offered directly
-    description = tools[0].description or ""
+    # Code mode lists the signatures in the instructions, not in `run_code`'s own description.
+    instructions = seen[0][1].instructions or ""
     for name in ("list_employees", "list_expense_ids", "get_expense", "get_exchange_rate"):
-        assert name in description  # …but the model is told it can call them from its code
+        assert f"{name}(" in instructions  # …but the model is told it can call them from its code
 
 
 async def test_one_snippet_does_the_work_of_dozens_of_tool_calls_and_gets_the_exact_answer():
@@ -239,7 +244,7 @@ async def test_a_tool_that_fails_inside_the_code_tells_the_model_why():
     code = "await get_expense(expense_id='X999')"
     with code_mode_agent.override(model=scripted({"code": code}, done())):
         result = await run_expenses("missing")
-    assert any("no expense 'X999'" in m for m in retry_messages(result))
+    assert any("no expense 'X999'" in m for m in error_messages(result))
 
 
 async def test_the_model_recovers_from_a_mistake_in_its_own_code():
@@ -252,7 +257,7 @@ async def test_the_model_recovers_from_a_mistake_in_its_own_code():
     with code_mode_agent.override(model=scripted(*steps)):
         result = await run_expenses("one expense", deps)
 
-    assert len(retry_messages(result)) == 1 and "amount_in_dollars" in retry_messages(result)[0]
+    assert len(error_messages(result)) == 1 and "amount_in_dollars" in error_messages(result)[0]
     assert run_code_results(result) == ["412.5"] and result.output.subject == "X101"
 
 
@@ -269,72 +274,76 @@ async def hostile(code: str, deps: ExpenseDeps | None = None):
 
 async def test_code_cannot_read_a_file_on_the_host():
     result, deps = await hostile("open('/etc/passwd').read()")
-    # Refused before it runs: the sandbox has no `open` at all (the exact wording is Monty's).
-    assert retry_messages(result) and not run_code_results(result)
-    assert "root:" not in " ".join(retry_messages(result))  # and nothing from the file came back
+    # Refused by the sandbox (the exact wording is Monty's, and changes between its releases).
+    assert error_messages(result) and not run_code_results(result)
+    assert "root:" not in " ".join(error_messages(result))  # and nothing from the file came back
     assert deps.calls == []
 
 
 async def test_pathlib_can_be_imported_but_cannot_touch_the_filesystem():
     result, _ = await hostile("from pathlib import Path\nPath('/etc/passwd').read_text()")
-    assert any("PermissionError" in m for m in retry_messages(result))
+    assert any("PermissionError" in m for m in error_messages(result))
     assert not run_code_results(result)
 
 
 async def test_code_cannot_write_a_file_on_the_host(tmp_path: Path):
     target = tmp_path / "pwned.txt"
     result, _ = await hostile(f"open({str(target)!r}, 'w').write('x')")
-    assert retry_messages(result) and not run_code_results(result)
+    assert error_messages(result) and not run_code_results(result)
     assert not target.exists()  # the file was never created on the real filesystem
 
 
 async def test_pathlib_cannot_write_a_file_either(tmp_path: Path):
     target = tmp_path / "pwned.txt"
     result, _ = await hostile(f"from pathlib import Path\nPath({str(target)!r}).write_text('x')")
-    assert any("PermissionError" in m for m in retry_messages(result))
+    assert any("PermissionError" in m for m in error_messages(result))
     assert not target.exists()
 
 
 async def test_code_cannot_list_a_directory():
     result, _ = await hostile("import os\nos.listdir('/')")
-    assert any("PermissionError" in m for m in retry_messages(result))
+    assert any("PermissionError" in m for m in error_messages(result))
 
 
 async def test_code_cannot_read_environment_variables(monkeypatch):
     monkeypatch.setenv("SECRET_TOKEN", "hunter2")
     result, _ = await hostile("import os\nos.environ['SECRET_TOKEN']")
-    assert retry_messages(result)
-    assert "hunter2" not in " ".join(retry_messages(result) + run_code_results(result))
+    assert error_messages(result)
+    assert "hunter2" not in " ".join(error_messages(result) + run_code_results(result))
 
 
 async def test_code_cannot_read_the_clock():
     result, _ = await hostile("import time\ntime.time()")
-    assert any("not supported in this environment" in m for m in retry_messages(result))
+    assert any("not supported in this environment" in m for m in error_messages(result))
 
 
 @pytest.mark.parametrize("module", ["socket", "subprocess"])
 async def test_code_cannot_reach_the_network_or_start_a_process(module):
     result, _ = await hostile(f"import {module}\n{module}")
-    assert any(f"Cannot resolve imported module `{module}`" in m for m in retry_messages(result))
+    assert any(f"Cannot resolve imported module `{module}`" in m for m in error_messages(result))
 
 
 async def test_a_runaway_loop_is_stopped_at_the_time_limit():
     started = time.perf_counter()
     result, _ = await hostile("while True:\n    pass")
     elapsed = time.perf_counter() - started
-    assert any("max_duration_secs" in m for m in retry_messages(result))
-    assert SANDBOX_LIMITS["max_duration_secs"] <= elapsed < SANDBOX_LIMITS["max_duration_secs"] + 3
+    assert any("time limit" in m for m in error_messages(result))
+    assert (
+        SANDBOX_LIMITS["max_duration_seconds"]
+        <= elapsed
+        < SANDBOX_LIMITS["max_duration_seconds"] + 3
+    )
 
 
 async def test_a_memory_bomb_is_refused():
     result, _ = await hostile("blob = 'x' * (10**10)\nlen(blob)")
-    assert any("MemoryError" in m for m in retry_messages(result))
+    assert any("MemoryError" in m for m in error_messages(result))
 
 
 async def test_a_runaway_tool_loop_is_capped_and_only_that_many_calls_reach_the_host():
     code = "for i in range(1000):\n    await get_exchange_rate(currency='EUR')"
     result, deps = await hostile(code)
-    assert any(f"allows {MAX_TOOL_CALLS} nested tool calls" in m for m in retry_messages(result))
+    assert any(f"allows {MAX_TOOL_CALLS} nested tool calls" in m for m in error_messages(result))
     assert len(deps.calls) == MAX_TOOL_CALLS  # exactly the cap, not 1000
 
 
@@ -347,6 +356,6 @@ async def test_a_refused_snippet_does_not_end_the_run_the_model_can_carry_on():
 
 
 def test_the_sandbox_limits_are_finite_and_set():
-    assert 0 < SANDBOX_LIMITS["max_duration_secs"] <= 10
+    assert 0 < SANDBOX_LIMITS["max_duration_seconds"] <= 10
     assert 0 < SANDBOX_LIMITS["max_memory"] <= 1_000_000_000
     assert 0 < MAX_TOOL_CALLS <= 200

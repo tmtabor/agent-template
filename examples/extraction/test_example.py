@@ -2,7 +2,7 @@
 
 import pytest
 from pydantic_ai.exceptions import UnexpectedModelBehavior
-from pydantic_ai.messages import ModelResponse, RetryPromptPart, ToolCallPart
+from pydantic_ai.messages import ModelResponse, ToolCallPart, is_retry
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from examples.extraction.agent import ExtractionDeps, extraction_agent, run_extraction
@@ -43,7 +43,7 @@ async def test_a_bad_email_is_sent_back_for_correction():
     # One agent step, and the retry is visible in its usage: two model requests.
     assert [step.agent for step in result.steps] == ["extraction"]
     assert result.usage.requests == 2
-    retries = [p for p in seen[1][-1].parts if isinstance(p, RetryPromptPart)]
+    retries = [p for p in seen[1][-1].parts if is_retry(p)]
     assert "is not an email address" in str(retries[0].content)
 
 

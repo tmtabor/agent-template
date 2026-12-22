@@ -11,19 +11,19 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "pydantic-ai>=2.54.0",
-    "pydantic-settings>=2.15.0",
-    "logfire>=5.1.1",
+    "pydantic-ai>=2.83.0",
+    "pydantic-settings>=2.16.4",
+    "logfire>=6.3.0",
     "python-dotenv>=1.2.4",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest>=9.1.1",
-    "pytest-asyncio>=1.4.0",
-    "pydantic-evals>=2.54.0",
-    "ruff>=0.16.10",
-    "coverage>=7.16.2",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pydantic-evals>=2.83.0",
+    "ruff>=0.17.8",
+    "coverage>=7.18.0",
 ]
 docs = [
     "mkdocs>=1.6,<2",

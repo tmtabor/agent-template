@@ -244,7 +244,9 @@ async def test_every_citation_is_a_passage_the_model_really_retrieved(returns, t
             str(part.content)
             for message in traced.result.all_messages()
             for part in message.parts
-            if type(part).__name__ == "ToolReturnPart" and part.tool_name == "search_docs"
+            if type(part).__name__ == "ToolReturnPart"
+            and part.tool_name == "search_docs"
+            and part.outcome == "success"
         )
         for source in traced.result.output.sources:
             assert f"[{source}]" in seen

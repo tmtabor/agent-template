@@ -21,7 +21,7 @@ import pytest
 
 pytest.importorskip("temporalio", reason="needs temporalio")
 
-from pydantic_ai.messages import RetryPromptPart, ToolCallPart, ToolReturnPart  # noqa: E402
+from pydantic_ai.messages import ToolCallPart, ToolReturnPart, is_retry  # noqa: E402
 from pydantic_ai.models.test import TestModel  # noqa: E402
 from temporalio.client import WorkflowFailureError  # noqa: E402
 from temporalio.exceptions import ApplicationError  # noqa: E402
@@ -215,10 +215,7 @@ async def test_a_failing_tool_is_retried_and_the_model_never_sees_the_failure(de
     assert returned == [quote_for(**call.args_as_dict())]
     # Nothing in the conversation asks the model to retry or mentions the outage.
     assert not [
-        part
-        for message in result.all_messages()
-        for part in message.parts
-        if isinstance(part, RetryPromptPart)
+        part for message in result.all_messages() for part in message.parts if is_retry(part)
     ]
 
 

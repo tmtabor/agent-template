@@ -20,11 +20,11 @@ from pydantic_ai import DeferredToolRequests
 from pydantic_ai.messages import (
     ModelRequest,
     ModelResponse,
-    RetryPromptPart,
     TextPart,
     ToolCallPart,
     ToolReturnPart,
     UserPromptPart,
+    is_retry,
 )
 
 from agent.runs import RunResult, Step
@@ -96,12 +96,15 @@ def step_cost(step: Step) -> Decimal | None:
 
 
 def tools_called(result: RunResult) -> set[str]:
-    """Names of the tools whose results appear anywhere in the run (the output tool excluded)."""
+    """Names of the tools that really answered somewhere in the run (the output tool excluded).
+
+    A call that was only sent back to be corrected is a ToolReturnPart too, but not an answer.
+    """
     return {
         part.tool_name
         for message in result.all_messages()
         for part in message.parts
-        if isinstance(part, ToolReturnPart) and part.tool_name != OUTPUT_TOOL
+        if isinstance(part, ToolReturnPart) and part.tool_name != OUTPUT_TOOL and not is_retry(part)
     }
 
 
@@ -213,10 +216,10 @@ def render_step(index: int, step: Step) -> str:
         for part in message.parts:
             if isinstance(part, ToolCallPart) and part.tool_name != OUTPUT_TOOL:
                 events.append(describe_call(part))
+            elif is_retry(part):
+                events.append(f"asked to retry: {clip(as_text(part.content), 200)}")
             elif isinstance(part, ToolReturnPart) and part.tool_name != OUTPUT_TOOL:
                 events.append(f"`{part.tool_name}` returned: {clip(as_text(part.content), 200)}")
-            elif isinstance(part, RetryPromptPart):
-                events.append(f"asked to retry: {clip(as_text(part.content), 200)}")
             elif isinstance(part, TextPart) and part.content.strip() != str(output).strip():
                 events.append(f"said: {clip(as_text(part.content), 200)}")
     if events:

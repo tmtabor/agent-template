@@ -144,7 +144,7 @@ def smoke_test_source(example: Example, name: str) -> str:
 
     imports = ""
     if tools:
-        imports += "from pydantic_ai.messages import ToolReturnPart\n"
+        imports += "from pydantic_ai.messages import ToolReturnPart, is_retry\n"
     if configured:
         imports += "from pydantic_ai.models.test import TestModel\n"
     if imports:
@@ -176,7 +176,7 @@ def smoke_test_source(example: Example, name: str) -> str:
             "        part.tool_name\n"
             "        for message in result.all_messages()\n"
             "        for part in message.parts\n"
-            "        if isinstance(part, ToolReturnPart)\n"
+            "        if isinstance(part, ToolReturnPart) and not is_retry(part)\n"
             "    }\n"
             f"    assert {{{', '.join(map(repr, tools))}}} <= called\n"
         )

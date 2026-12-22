@@ -7,6 +7,36 @@ have cloned the template: what changed, and whether you need to do anything.
 
 ## [Unreleased]
 
+### Upgrade notes
+- **Pydantic AI 2.83 no longer creates `RetryPromptPart`.** A tool call sent back to be corrected is now a
+  `ToolReturnPart` with `outcome='retried'`, and a retry that answers no tool call is a `RetryFeedbackPart`. In your
+  own code and tests, replace `isinstance(part, RetryPromptPart)` with `is_retry(part)` (from
+  `pydantic_ai.messages`). Check two things that won't fail by themselves: an assertion that *no* `RetryPromptPart` is
+  present now always passes, and `isinstance(part, ToolReturnPart)` now also matches calls that were rejected, so add
+  `and not is_retry(part)` where you mean that the tool answered. The smoke tests `add_agent.py` generated for you
+  earlier have that second check if their agent calls tools.
+- **If you copied `code_mode`:** rename `max_duration_secs` to `max_duration_seconds` in `SANDBOX_LIMITS`, and change
+  the dependency to `pydantic-ai-harness[code-mode]>=0.83,<0.84`. Code mode now lists your tools' signatures in the
+  instructions instead of in `run_code`'s description, and a `ToolFailed` that ends a snippet reaches the model as a
+  failed result, not a retry.
+- **Evals can fail that used to pass:** see the first entry under Fixed.
+- **Logfire 6** now scrubs tool calls and results with sensitive-looking keys from AI spans, and its command-line tool
+  moved to the `logfire-cli` package (installed with `logfire`).
+
+### Changed
+- Upgraded to Pydantic AI 2.83.0 (from 2.54.0), `pydantic-evals` 2.83.0, Logfire 6.3.0, `pydantic-settings` 2.16.4,
+  pytest 9.2.0, pytest-asyncio 1.5.0, coverage 7.18.0 and ruff 0.17.8. Minimum versions in `pyproject.toml` were raised
+  to match. This includes Pydantic AI's security fixes up to 2.80, one of which affects `code_mode` and deferred tool
+  results ([GHSA-985j-fggj-xw7r](https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-985j-fggj-xw7r)).
+- The smoke test `add_agent.py` generates no longer counts a rejected tool call as a call that worked.
+
+### Fixed
+- **An eval run could pass although the agent crashed.** `run_fixture_dataset` in `evals/helpers.py` checked only the
+  report's averages, which leave out cases that raised. It now uses `report.assert_passed()`. If you have your own copy
+  of that function, make the same change.
+- `code_mode`'s dependency was open-ended (`>=0.54,<1`), so a new `pydantic-ai-harness` release could bring a newer
+  Pydantic AI than the lockfile's into the example, and its tests failed. It is now pinned to one minor version.
+
 ## [0.3.0] - 2026-10-07
 
 Version 0.3.0 turns the template from "one agent plus three stubs" into a library of seventeen working

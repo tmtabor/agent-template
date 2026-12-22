@@ -4,9 +4,9 @@ import pytest
 from pydantic_ai import ModelRetry, RunContext, ToolFailed
 from pydantic_ai.messages import (
     ModelResponse,
-    RetryPromptPart,
     ToolCallPart,
     ToolReturnPart,
+    is_retry,
 )
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
@@ -105,7 +105,7 @@ async def test_a_malformed_call_is_corrected_on_retry():
     with tool_agent.override(model=model):
         result = await run_tool_agent("What's the latest Python?")
 
-    retries = [p for m in result.all_messages() for p in m.parts if isinstance(p, RetryPromptPart)]
+    retries = [p for m in result.all_messages() for p in m.parts if is_retry(p)]
     assert len(retries) == 1 and "major.minor" in str(retries[0].content)
     assert result.output.result == "ok"
 
@@ -120,5 +120,5 @@ async def test_an_unavailable_version_reaches_the_model_as_a_failure_not_a_retry
 
     tool = [r for r in tool_results(result) if r.tool_name == "python_release_notes"][0]
     assert tool.outcome == "failed" and "do not guess" in tool.content
-    assert not [p for m in result.all_messages() for p in m.parts if isinstance(p, RetryPromptPart)]
+    assert not [p for m in result.all_messages() for p in m.parts if is_retry(p)]
     assert result.usage.requests == 2

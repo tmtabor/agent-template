@@ -12,9 +12,10 @@ from pathlib import Path
 import pytest
 from pydantic_ai.messages import (
     ModelResponse,
-    RetryPromptPart,
+    RetryFeedbackPart,
     ToolCallPart,
     ToolReturnPart,
+    is_retry,
 )
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
@@ -163,16 +164,17 @@ def scripted(*steps: dict):
 
 
 def tool_returns(result) -> list[ToolReturnPart]:
+    """What the tools answered; a call sent back to be corrected is in `retries`."""
     return [
         p
         for m in result.all_messages()
         for p in m.parts
-        if isinstance(p, ToolReturnPart) and p.tool_name != "final_result"
+        if isinstance(p, ToolReturnPart) and p.tool_name != "final_result" and not is_retry(p)
     ]
 
 
-def retries(result) -> list[RetryPromptPart]:
-    return [p for m in result.all_messages() for p in m.parts if isinstance(p, RetryPromptPart)]
+def retries(result) -> list[ToolReturnPart | RetryFeedbackPart]:
+    return [p for m in result.all_messages() for p in m.parts if is_retry(p)]
 
 
 async def test_the_model_sees_the_servers_tools_and_calls_one_over_the_network(server_url):

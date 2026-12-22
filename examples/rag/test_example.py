@@ -19,7 +19,7 @@ pytest.importorskip("chromadb", reason="needs chromadb-client")
 
 from pydantic_ai import Embedder, ModelRetry, RunContext  # noqa: E402
 from pydantic_ai.embeddings import EmbeddingModel, EmbeddingResult, TestEmbeddingModel  # noqa: E402
-from pydantic_ai.messages import ModelResponse, RetryPromptPart, ToolCallPart  # noqa: E402
+from pydantic_ai.messages import ModelResponse, ToolCallPart, is_retry  # noqa: E402
 from pydantic_ai.models.function import AgentInfo, FunctionModel  # noqa: E402
 from pydantic_ai.models.test import TestModel  # noqa: E402
 from pydantic_ai.usage import RequestUsage, RunUsage  # noqa: E402
@@ -399,7 +399,7 @@ async def test_an_ungrounded_citation_is_sent_back_and_the_model_corrects_it(add
     with rag_agent.override(model=model):
         result = await run_rag("which?", deps)
 
-    retries = [p for m in result.all_messages() for p in m.parts if isinstance(p, RetryPromptPart)]
+    retries = [p for m in result.all_messages() for p in m.parts if is_retry(p)]
     assert len(retries) == 1 and "made-up" in str(retries[0].content)
     assert result.output.sources == ["alpha"]
 

@@ -109,6 +109,34 @@ async def test_a_flow_transcript_has_a_section_per_step():
         assert f"### {index}. `pipeline.{role}`" in text
 
 
+async def test_a_call_sent_back_to_be_corrected_is_a_retry_not_an_answer():
+    """Pydantic AI records both as a ToolReturnPart; only its outcome tells them apart."""
+    from pydantic_ai import Agent, ModelRetry
+    from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart
+    from pydantic_ai.models.function import FunctionModel
+    from pydantic_ai.usage import UsageLimits
+
+    from agent.runs import Flow
+
+    def model_fn(messages, info):
+        if len(messages) == 1:
+            return ModelResponse(parts=[ToolCallPart("lookup", {"id": "bad"})])
+        return ModelResponse(parts=[TextPart("I could not find it.")])
+
+    agent = Agent(FunctionModel(model_fn), name="one")
+
+    @agent.tool_plain
+    def lookup(id: str) -> str:
+        raise ModelRetry("Use a numeric id.")
+
+    flow = Flow(UsageLimits())
+    result = flow.finish((await flow.run(agent, "find it", deps=None)).output)
+
+    assert tools_called(result) == set()  # it was rejected, so the tool never answered
+    text = live_run.render_step(1, result.steps[0])
+    assert "asked to retry: Use a numeric id." in text and "`lookup` returned" not in text
+
+
 def test_code_the_model_wrote_is_shown_as_code_not_a_clipped_argument():
     from pydantic_ai.messages import ToolCallPart
 

@@ -14,7 +14,7 @@ import pytest
 
 pytest.importorskip("temporalio", reason="needs temporalio")
 
-from pydantic_ai.messages import RetryPromptPart, ToolCallPart, ToolReturnPart  # noqa: E402
+from pydantic_ai.messages import ToolCallPart, ToolReturnPart, is_retry  # noqa: E402
 
 from evals.trace import traced_run  # noqa: E402
 from examples.live_support import assert_every_agent_ran, run_as_script  # noqa: E402
@@ -63,7 +63,9 @@ def tool_names(result) -> set[str]:
         part.tool_name
         for message in result.all_messages()
         for part in message.parts
-        if isinstance(part, ToolReturnPart) and part.tool_name != "final_result"
+        if isinstance(part, ToolReturnPart)
+        and part.tool_name != "final_result"
+        and not is_retry(part)
     }
 
 
@@ -87,10 +89,7 @@ async def test_the_model_never_saw_the_failure_and_was_never_asked_twice_for_one
     result = traced.result
 
     assert not [
-        part
-        for message in result.all_messages()
-        for part in message.parts
-        if isinstance(part, RetryPromptPart)
+        part for message in result.all_messages() for part in message.parts if is_retry(part)
     ]
     by_name = await activities(await connect(DeskDeps().temporal_address), workflow_id)
     model = model_requests(by_name)

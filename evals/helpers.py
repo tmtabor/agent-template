@@ -113,6 +113,6 @@ async def run_fixture_dataset(
     report = await dataset.evaluate(task)
     report.print(include_input=True, include_output=True)
 
-    averages = report.averages()
-    assert averages is not None
-    assert averages.assertions == 1.0, "One or more eval cases failed — see the report above."
+    # Fails on a failed assertion, and also when a case or an evaluator crashed: those are not in
+    # the report's averages, so checking the averages alone would let them through.
+    report.assert_passed()

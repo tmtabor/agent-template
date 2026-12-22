@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from pydantic_ai.messages import ToolReturnPart
+from pydantic_ai.messages import ToolReturnPart, is_retry
 
 from evals.trace import traced_run
 from examples.live_support import assert_every_agent_ran, run_as_script
@@ -26,7 +26,9 @@ def tool_returns(traced) -> list[ToolReturnPart]:
         p
         for m in traced.result.all_messages()
         for p in m.parts
-        if isinstance(p, ToolReturnPart) and p.tool_name == "python_release_notes"
+        if isinstance(p, ToolReturnPart)
+        and p.tool_name == "python_release_notes"
+        and not is_retry(p)
     ]
 
 

@@ -194,7 +194,7 @@ def test_an_examples_dependencies_are_installed_with_uv_add_and_only_when_asked(
 
     monkeypatch.setattr(add_agent.subprocess, "run", record)
     ex = example("code_mode")
-    assert ex.dependencies == ("pydantic-ai-harness[code-mode]>=0.54,<1",)
+    assert ex.dependencies == ("pydantic-ai-harness[code-mode]>=0.83,<0.84",)
 
     add_agent.add(project, ex, "calendar", install=False)
     assert calls == []  # --no-install: nothing is installed

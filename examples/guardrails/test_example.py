@@ -2,7 +2,7 @@
 
 import pytest
 from pydantic_ai import ModelRetry, RunContext
-from pydantic_ai.messages import ModelResponse, RetryPromptPart, TextPart, ToolCallPart
+from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, is_retry
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage, UsageLimits
@@ -172,7 +172,7 @@ async def test_an_answer_containing_personal_data_is_rewritten_before_it_is_retu
         result = await run_guarded("Pancake recipe, sign it with an email?")
 
     assert result.output.result == "Pancakes! Whisk, rest, fry."
-    retries = [p for m in result.all_messages() for p in m.parts if isinstance(p, RetryPromptPart)]
+    retries = [p for m in result.all_messages() for p in m.parts if is_retry(p)]
     assert len(retries) == 1 and "email address" in str(retries[0].content)
 
 
