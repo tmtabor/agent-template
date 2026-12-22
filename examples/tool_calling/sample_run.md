@@ -1,6 +1,6 @@
 # Sample run: Tool-calling agent
 
-*Recorded 2026-10-07 with `google:gemini-3.1-flash-lite` · 1 step · 996 tokens · $0.0006 · 2.3 s.*
+*Recorded 2026-12-22 with `google:gemini-3.1-flash-lite` · 1 step · 980 tokens · $0.0006 · 1.8 s.*
 *Model output varies between runs. Regenerate with `uv run python scripts/record_example.py tool_calling`.*
 
 ## Input
@@ -10,7 +10,7 @@
 ## Steps
 
 ### 1. `tool_calling`
-*996 tokens · $0.0006*
+*980 tokens · $0.0006*
 
 **Prompt**
 > What changed in Python 3.13 compared with 3.12?
@@ -24,10 +24,10 @@
 **Output**
 ```json
 {
-  "result": "Python 3.13, released on October 7, 2024, introduced several significant experimental features compared to Python 3.12 (released October 2, 2023).\n\nKey changes in Python 3.13 include:\n* **Free-threaded build:** An experimental mode with the Global Interpreter Lock (GIL) disabled (PEP 703).\n* **JIT Compiler:** An experimental Just-In-Time compiler (PEP 744).\n* **New Interactive Interpreter:** Features multi-line editing and color support.\n\nFor context, Python 3.12 had previously introduced improvements such as a cleaner syntax for generics (PEP 695), enhanced f-strings that allow nested quotes and multi-line expressions (PEP 701), and the ability to use per-interpreter GILs for subinterpreters (PEP 684).",
+  "result": "Python 3.13, released on October 7, 2024, introduced several experimental and performance-oriented features, including an experimental free-threaded build mode that disables the Global Interpreter Lock (GIL) (PEP 703), an experimental Just-In-Time (JIT) compiler (PEP 744), and a redesigned interactive interpreter that supports multi-line editing and colorized output. \n\nThis follows Python 3.12 (released October 2, 2023), which focused on syntax and performance improvements such as PEP 695 (a cleaner generics syntax using type parameters and the `type` statement), PEP 701 (f-strings allowing nested quotes and multi-line expressions), and PEP 684 (introducing a per-interpreter GIL for subinterpreters).",
   "versions": [
-    "3.12",
-    "3.13"
+    "3.13",
+    "3.12"
   ]
 }
 ```
@@ -38,10 +38,10 @@
 
 ```json
 {
-  "result": "Python 3.13, released on October 7, 2024, introduced several significant experimental features compared to Python 3.12 (released October 2, 2023).\n\nKey changes in Python 3.13 include:\n* **Free-threaded build:** An experimental mode with the Global Interpreter Lock (GIL) disabled (PEP 703).\n* **JIT Compiler:** An experimental Just-In-Time compiler (PEP 744).\n* **New Interactive Interpreter:** Features multi-line editing and color support.\n\nFor context, Python 3.12 had previously introduced improvements such as a cleaner syntax for generics (PEP 695), enhanced f-strings that allow nested quotes and multi-line expressions (PEP 701), and the ability to use per-interpreter GILs for subinterpreters (PEP 684).",
+  "result": "Python 3.13, released on October 7, 2024, introduced several experimental and performance-oriented features, including an experimental free-threaded build mode that disables the Global Interpreter Lock (GIL) (PEP 703), an experimental Just-In-Time (JIT) compiler (PEP 744), and a redesigned interactive interpreter that supports multi-line editing and colorized output. \n\nThis follows Python 3.12 (released October 2, 2023), which focused on syntax and performance improvements such as PEP 695 (a cleaner generics syntax using type parameters and the `type` statement), PEP 701 (f-strings allowing nested quotes and multi-line expressions), and PEP 684 (introducing a per-interpreter GIL for subinterpreters).",
   "versions": [
-    "3.12",
-    "3.13"
+    "3.13",
+    "3.12"
   ]
 }
 ```

@@ -1,6 +1,6 @@
 # Sample run: Pipeline
 
-*Recorded 2026-10-07 with `google:gemini-3.1-flash-lite` · 3 steps · 1,227 tokens · $0.0011 · 4.5 s.*
+*Recorded 2026-12-22 with `google:gemini-3.1-flash-lite` · 3 steps · 1,388 tokens · $0.0013 · 4.4 s.*
 *Model output varies between runs. Regenerate with `uv run python scripts/record_example.py pipeline`.*
 
 ## Input
@@ -10,7 +10,7 @@
 ## Steps
 
 ### 1. `pipeline.outline`
-*188 tokens · $0.0002*
+*189 tokens · $0.0002*
 
 **Prompt**
 > Topic: Why unit tests are worth writing
@@ -20,45 +20,43 @@
 {
   "points": [
     "Unit tests provide immediate feedback that helps identify and fix bugs early in the development cycle.",
-    "They act as living documentation, making it easier for developers to understand how specific parts of the codebase should function.",
-    "Automated tests allow developers to refactor code with confidence, knowing that regressions will be quickly detected.",
-    "Maintaining a comprehensive test suite reduces long-term technical debt and lowers the overall cost of software maintenance."
+    "A robust suite of tests serves as reliable documentation, explaining how individual components of the system are intended to function.",
+    "Writing tests encourages modular, loosely coupled code, which makes the overall architecture easier to maintain and refactor.",
+    "Automated testing provides the confidence necessary to make frequent changes and deploy new features without breaking existing functionality."
   ]
 }
 ```
 
 ### 2. `pipeline.draft`
-*461 tokens · $0.0005*
+*520 tokens · $0.0006*
 
 **Prompt**
 > Outline:
 > 1. Unit tests provide immediate feedback that helps identify and fix bugs early in the development cycle.
-> 2. They act as living documentation, making it easier for developers to understand how specific parts of the codebase should function.
-> 3. Automated tests allow developers to refactor code with confidence, knowing that regressions will be quickly detected.
-> 4. Maintaining a comprehensive test suite reduces long-term technical debt and lowers the overall cost of software maintenance.
+> 2. A robust suite of tests serves as reliable documentation, explaining how individual components of the system are intended to function.
+> 3. Writing tests encourages modular, loosely coupled code, which makes the overall architecture easier to maintain and refactor.
+> 4. Automated testing provides the confidence necessary to make frequent changes and deploy new features without breaki …
 
 **Output**
 ```json
 {
-  "text": "Unit testing is a cornerstone of modern software development, providing critical benefits that extend well beyond simple bug detection.\n\nFirst, unit tests provide immediate feedback, allowing developers to identify and resolve defects early in the development cycle. By catching issues at the moment they are introduced, teams can address problems while the context is still fresh, avoiding the significantly higher costs associated with fixing bugs later in production.\n\nSecond, these tests act as living documentation for the project. For developers joining a new team or revisiting an old codebase, unit tests serve as a clear, executable reference for how specific functions and modules are expected to behave. Rather than relying solely on outdated manuals, developers can look at the tests to understand the intended functionality and logic of the code.\n\nThird, automated testing provides developers the confidence to refactor code. When a comprehensive suite of tests exists, developers can improve the design, readability, and efficiency of the codebase without the fear of breaking existing features. If a change introduces a regression, the automated suite will catch it immediately, ensuring that the software remains stable throughout the development process.\n\nFinally, maintaining a comprehensive test suite is an investment that reduces long-term technical debt. While writing tests requires an upfront time commitment, it significantly lowers the overall cost of software maintenance over the life of the product. By preventing the accumulation of hidden bugs and ensuring the codebase remains modular and understandable, unit tests make the system more sustainable and easier to evolve over time."
+  "text": "Unit testing is a fundamental practice in modern software development, offering numerous benefits that extend far beyond mere error checking. By integrating testing into the development workflow, teams can build more resilient and maintainable systems.\n\nFirst, unit tests provide immediate feedback that helps identify and fix bugs early in the development cycle. By verifying individual functions and components in isolation, developers can catch errors the moment they are introduced, rather than discovering them during complex integration phases or after the software has been deployed to production. This \"fail-fast\" approach significantly reduces the time and cost associated with debugging.\n\nSecond, a robust suite of tests serves as reliable documentation, explaining how individual components of the system are intended to function. Unlike technical manuals that can quickly become outdated, unit tests are living documents that reflect the actual behavior of the code. New team members can examine these tests to understand the expected inputs, outputs, and edge cases of a module, making onboarding and knowledge sharing much more efficient.\n\nThird, writing tests encourages modular, loosely coupled code, which makes the overall architecture easier to maintain and refactor. To make code testable, developers are naturally pushed to break complex logic into smaller, discrete units with clear responsibilities. This focus on modularity reduces dependencies between different parts of the system, resulting in a cleaner architecture that is significantly easier to update or modify as requirements evolve.\n\nFinally, automated testing provides the confidence necessary to make frequent changes and deploy new features without breaking existing functionality. With a comprehensive safety net of tests, developers can refactor legacy code or add new capabilities knowing that if a regression occurs, the test suite will immediately flag the issue. This creates a stable environment that fosters innovation and enables teams to ship software with greater speed and reliability."
 }
 ```
 
 ### 3. `pipeline.polish`
-*578 tokens · $0.0004*
+*679 tokens · $0.0005*
 
 **Prompt**
 > Draft:
-> Unit testing is a cornerstone of modern software development, providing critical benefits that extend well beyond simple bug detection.
+> Unit testing is a fundamental practice in modern software development, offering numerous benefits that extend far beyond mere error checking. By integrating testing into the development workflow, teams can build more resilient and maintainable systems.
 >
-> First, unit tests provide immediate feedback, allowing developers to identify and resolve defects early in the development cycle. By catching issues at the moment they are introduced, teams can address problems while the context is still fresh, avoiding the significantly higher costs associated with fixing bugs later in production.
->
-> Second, these tests a …
+> First, unit tests provide immediate feedback that helps identify and fix bugs early in the development cycle. By verifying individual functions and components in isolation, developers can catch errors the moment they are introduced, rather …
 
 **Output**
 ```json
 {
-  "result": "Unit testing is a cornerstone of modern software development, offering benefits that extend well beyond basic bug detection.\n\nFirst, unit tests provide immediate feedback, allowing developers to resolve defects early. By catching issues as they are introduced, teams address problems while the context is fresh, avoiding the high costs of fixing bugs in production.\n\nSecond, tests serve as living documentation. For developers onboarding or revisiting a codebase, unit tests provide an executable reference for how functions and modules should behave, offering clearer insights than outdated manuals.\n\nThird, automated tests empower developers to refactor with confidence. A comprehensive suite allows for improvements in design, readability, and efficiency without the fear of breaking existing features. If a regression occurs, the tests catch it immediately, ensuring system stability.\n\nFinally, maintaining a test suite is an investment that reduces long-term technical debt. While writing tests requires an upfront time commitment, it lowers maintenance costs over the product's life. By preventing hidden bugs and encouraging modularity, unit tests make the system more sustainable and easier to evolve."
+  "result": "Unit testing is a cornerstone of modern software development, offering benefits that extend well beyond bug detection. Integrating testing into the development workflow helps teams build more resilient, maintainable systems.\n\nFirst, unit tests provide immediate feedback, allowing developers to identify and fix errors early. By verifying components in isolation, teams can catch bugs during development rather than during complex integration or after deployment. This \"fail-fast\" approach significantly reduces debugging time and costs.\n\nSecond, a robust test suite acts as reliable, up-to-date documentation. Unlike manuals that quickly become obsolete, unit tests reflect the code's actual behavior. They help new team members understand inputs, outputs, and edge cases, making onboarding and knowledge sharing more efficient.\n\nThird, writing tests encourages modular, loosely coupled code. To make code testable, developers naturally break complex logic into smaller, discrete units with clear responsibilities. This focus on modularity reduces dependencies, resulting in a cleaner architecture that is easier to update as requirements evolve.\n\nFinally, automated testing provides the confidence needed to deploy frequent updates. A comprehensive safety net allows developers to refactor legacy code or add features knowing the test suite will flag any regressions. This stability fosters innovation and enables teams to ship software faster and more reliably."
 }
 ```
 
@@ -68,12 +66,12 @@
 
 ```json
 {
-  "result": "Unit testing is a cornerstone of modern software development, offering benefits that extend well beyond basic bug detection.\n\nFirst, unit tests provide immediate feedback, allowing developers to resolve defects early. By catching issues as they are introduced, teams address problems while the context is fresh, avoiding the high costs of fixing bugs in production.\n\nSecond, tests serve as living documentation. For developers onboarding or revisiting a codebase, unit tests provide an executable reference for how functions and modules should behave, offering clearer insights than outdated manuals.\n\nThird, automated tests empower developers to refactor with confidence. A comprehensive suite allows for improvements in design, readability, and efficiency without the fear of breaking existing features. If a regression occurs, the tests catch it immediately, ensuring system stability.\n\nFinally, maintaining a test suite is an investment that reduces long-term technical debt. While writing tests requires an upfront time commitment, it lowers maintenance costs over the product's life. By preventing hidden bugs and encouraging modularity, unit tests make the system more sustainable and easier to evolve.",
+  "result": "Unit testing is a cornerstone of modern software development, offering benefits that extend well beyond bug detection. Integrating testing into the development workflow helps teams build more resilient, maintainable systems.\n\nFirst, unit tests provide immediate feedback, allowing developers to identify and fix errors early. By verifying components in isolation, teams can catch bugs during development rather than during complex integration or after deployment. This \"fail-fast\" approach significantly reduces debugging time and costs.\n\nSecond, a robust test suite acts as reliable, up-to-date documentation. Unlike manuals that quickly become obsolete, unit tests reflect the code's actual behavior. They help new team members understand inputs, outputs, and edge cases, making onboarding and knowledge sharing more efficient.\n\nThird, writing tests encourages modular, loosely coupled code. To make code testable, developers naturally break complex logic into smaller, discrete units with clear responsibilities. This focus on modularity reduces dependencies, resulting in a cleaner architecture that is easier to update as requirements evolve.\n\nFinally, automated testing provides the confidence needed to deploy frequent updates. A comprehensive safety net allows developers to refactor legacy code or add features knowing the test suite will flag any regressions. This stability fosters innovation and enables teams to ship software faster and more reliably.",
   "outline": [
     "Unit tests provide immediate feedback that helps identify and fix bugs early in the development cycle.",
-    "They act as living documentation, making it easier for developers to understand how specific parts of the codebase should function.",
-    "Automated tests allow developers to refactor code with confidence, knowing that regressions will be quickly detected.",
-    "Maintaining a comprehensive test suite reduces long-term technical debt and lowers the overall cost of software maintenance."
+    "A robust suite of tests serves as reliable documentation, explaining how individual components of the system are intended to function.",
+    "Writing tests encourages modular, loosely coupled code, which makes the overall architecture easier to maintain and refactor.",
+    "Automated testing provides the confidence necessary to make frequent changes and deploy new features without breaking existing functionality."
   ]
 }
 ```

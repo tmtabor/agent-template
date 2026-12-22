@@ -1,6 +1,6 @@
 # Sample run: Temporal
 
-*Recorded 2026-10-07 with `google:gemini-3.1-flash-lite` · 1 step · 1,413 tokens · $0.0005 · 4.4 s.*
+*Recorded 2026-12-22 with `google:gemini-3.1-flash-lite` · 1 step · 1,413 tokens · $0.0005 · 3.6 s.*
 *Model output varies between runs. Regenerate with `uv run python scripts/record_example.py temporal`.*
 
 ## Input
@@ -18,7 +18,7 @@
 **What happened**
 - called `check_stock({"sku": "gizmo"})`
 - `check_stock` returned: 8
-- called `shipping_quote({"quantity": 3, "country": "Norway", "sku": "gizmo"})`
+- called `shipping_quote({"country": "Norway", "sku": "gizmo", "quantity": 3})`
 - `shipping_quote` returned: 20.3
 
 **Output**

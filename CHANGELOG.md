@@ -7,6 +7,10 @@ have cloned the template: what changed, and whether you need to do anything.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
+Version 0.4.0 moves the template to Pydantic AI 2.83 and closes a gap in the eval gate that let a crashed run pass.
+
 ### Upgrade notes
 - **Pydantic AI 2.83 no longer creates `RetryPromptPart`.** A tool call sent back to be corrected is now a
   `ToolReturnPart` with `outcome='retried'`, and a retry that answers no tool call is a `RetryFeedbackPart`. In your
@@ -207,7 +211,8 @@ Initial release: an opinionated starting point for a production-quality Pydantic
 - Skills for scaffolding a web UI (`agent-web-ui`) and a double-clickable macOS launcher
   (`macos-launcher`), plus CI (ruff and unit tests) and a BSD-3-Clause license.
 
-[Unreleased]: https://github.com/tmtabor/agent-template/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/tmtabor/agent-template/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/tmtabor/agent-template/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tmtabor/agent-template/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/tmtabor/agent-template/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/tmtabor/agent-template/releases/tag/v0.1.0
